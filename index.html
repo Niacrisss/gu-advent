@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GU Advent 2026</title>
+<style>
+  :root{
+    --deep:#074150; --teal:#005D75; --cyan:#3DBDDF; --ice:#EDFBFF; --white:#fff;
+    --gold:#F4C35B; --ink:#074150; --muted:#4d7480;
+    --radius:14px;
+    --font:"canada-type-gibson","Segoe UI","Poppins",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:var(--font);background:var(--ice);color:var(--ink);min-height:100vh;overflow-x:hidden}
+  button{font-family:inherit;cursor:pointer}
+  #snow{position:fixed;inset:0;pointer-events:none;z-index:50}
+
+  /* Header */
+  header{position:relative;background:linear-gradient(160deg,var(--deep) 0%,var(--teal) 100%);color:var(--ice);padding:28px 24px 34px;overflow:hidden}
+  header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:28px;background:var(--ice);
+    clip-path:polygon(0 60%,6% 35%,12% 55%,20% 25%,28% 50%,36% 30%,45% 55%,54% 28%,63% 52%,72% 30%,81% 55%,90% 32%,100% 50%,100% 100%,0 100%)}
+  .hwrap{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:22px;position:relative;z-index:2}
+  .tree{flex:0 0 auto;width:88px;height:110px}
+  .tree svg{width:100%;height:100%;overflow:visible}
+  #star{cursor:pointer;transform-origin:44px 14px;transition:transform .2s}
+  #star:hover{transform:scale(1.15) rotate(8deg)}
+  #star:active{transform:scale(.9)}
+  .kicker{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);font-weight:600;margin:0 0 6px}
+  h1{margin:0;font-weight:500;font-size:clamp(26px,4vw,40px);line-height:1.1}
+  .sub{margin:8px 0 0;font-size:15px;opacity:.9;max-width:620px;line-height:1.45}
+  .classic-bar{display:none}
+
+  /* Status row */
+  .status{max-width:1080px;margin:18px auto 0;padding:0 24px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  .chip{display:inline-flex;align-items:center;gap:8px;background:var(--white);border:1px solid #cdeaf3;border-radius:999px;padding:7px 14px;font-size:13.5px;color:var(--teal)}
+  .chip b{color:var(--deep)}
+
+  /* Grid */
+  main{max-width:1080px;margin:0 auto;padding:18px 24px 30px}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  @media (max-width:760px){.grid{grid-template-columns:repeat(3,1fr)}}
+  @media (max-width:520px){.grid{grid-template-columns:repeat(2,1fr)}.tree{width:64px;height:80px}}
+  .door{position:relative;aspect-ratio:1/.8;min-height:118px;border:none;border-radius:var(--radius);padding:12px;text-align:left;
+    background:var(--white);color:var(--ink);box-shadow:0 1px 0 #cdeaf3,0 6px 18px rgba(7,65,80,.07);
+    display:flex;flex-direction:column;justify-content:space-between;transition:transform .18s,box-shadow .18s;overflow:hidden}
+  .door:hover:not(.locked){transform:translateY(-3px);box-shadow:0 1px 0 #cdeaf3,0 12px 26px rgba(7,65,80,.14)}
+  .door:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+  .door .num{font-size:clamp(30px,5vw,46px);font-weight:600;line-height:1;color:var(--teal)}
+  .door .when{font-size:12.5px;color:var(--muted);letter-spacing:.02em}
+  .door .dtitle{display:block;font-size:13.5px;font-weight:600;margin-top:6px;line-height:1.25}
+  .door .icon{position:absolute;right:12px;top:10px;font-size:24px}
+  .door .tag{font-size:12px;font-weight:600;color:var(--teal);background:var(--ice);border-radius:999px;padding:3px 9px;align-self:flex-start}
+  .door.locked{background:repeating-linear-gradient(135deg,#f4fbfd 0 10px,#eaf6fa 10px 20px);color:#8aa9b2;cursor:default;box-shadow:none;border:1px dashed #c3e2ec}
+  .door.locked .num{color:#a9c6ce}
+  .door.today{background:linear-gradient(160deg,var(--teal),var(--deep));color:var(--ice);animation:glow 2.6s ease-in-out infinite}
+  .door.today .num{color:var(--white)} .door.today .when{color:#bfe9f5}
+  .door.today .tag{background:var(--gold);color:var(--deep)}
+  .door.opened:not(.today){background:var(--white)}
+  .door.opened .ribbon{display:block}
+  .ribbon{display:none;position:absolute;right:-30px;bottom:14px;transform:rotate(-38deg);background:var(--cyan);color:var(--white);font-size:10.5px;font-weight:700;letter-spacing:.1em;padding:3px 34px}
+  @keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(61,189,223,.0),0 8px 22px rgba(7,65,80,.25)}50%{box-shadow:0 0 0 6px rgba(61,189,223,.28),0 8px 22px rgba(7,65,80,.25)}}
+
+  footer{max-width:1080px;margin:0 auto;padding:10px 24px 36px;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted)}
+  #present404{background:none;border:none;font-size:15px;opacity:.28;padding:4px;transition:opacity .2s,transform .2s}
+  #present404:hover{opacity:1;transform:rotate(-12deg)}
+
+  /* Modal */
+  .backdrop{position:fixed;inset:0;background:rgba(4,36,45,.55);display:none;align-items:flex-start;justify-content:center;z-index:100;padding:24px 14px;overflow-y:auto}
+  .backdrop.show{display:flex}
+  .modal{background:var(--white);border-radius:18px;max-width:640px;width:100%;box-shadow:0 30px 80px rgba(0,0,0,.35);overflow:hidden;animation:pop .28s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+  .mhead{background:linear-gradient(160deg,var(--deep),var(--teal));color:var(--ice);padding:18px 22px;display:flex;align-items:center;gap:14px}
+  .mhead .big{font-size:34px}
+  .mhead h2{margin:0;font-size:21px;font-weight:500}
+  .mhead .date{font-size:12.5px;color:var(--cyan);text-transform:uppercase;letter-spacing:.12em;margin-bottom:2px}
+  .close{margin-left:auto;background:rgba(255,255,255,.12);border:none;color:var(--white);width:34px;height:34px;border-radius:50%;font-size:18px;flex:0 0 auto}
+  .close:hover{background:rgba(255,255,255,.25)}
+  .mbody{padding:20px 22px 22px}
+  .lead{font-size:17px;line-height:1.5;margin:0 0 14px}
+  .opts{display:grid;gap:8px}
+  .opt{border:1.5px solid #cdeaf3;background:var(--white);border-radius:10px;padding:11px 14px;text-align:left;font-size:15px;color:var(--ink);transition:background .15s,border-color .15s}
+  .opt:hover:not(:disabled){border-color:var(--cyan);background:#f5fcfe}
+  .opt.right{background:#e3f8ee;border-color:#3bb27a}
+  .opt.wrong{background:#fdeceb;border-color:#e08a83}
+  .opt:disabled{cursor:default}
+  .reveal{margin-top:12px;background:var(--ice);border-left:4px solid var(--cyan);border-radius:8px;padding:12px 14px;font-size:14.5px;line-height:1.5;display:none}
+  .reveal.show{display:block;animation:pop .25s ease}
+  .btn{background:var(--teal);color:var(--white);border:none;border-radius:8px;padding:10px 18px;font-size:15px;font-weight:600}
+  .btn:hover{background:var(--deep)}
+  .btn.ghost{background:var(--white);color:var(--teal);border:1.5px solid var(--teal)}
+  .card{margin-top:14px;border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.5;display:flex;gap:10px;align-items:flex-start}
+  .card .ci{font-size:20px;line-height:1.2}
+  .card .ct .lbl{display:block;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:2px}
+  .card.tip{background:#eef9fc;color:var(--deep)} .card.tip .lbl{color:var(--teal)}
+  .card.cozy{background:#fff7e6;color:#6b4a07} .card.cozy .lbl{color:#a06a00}
+  .card.clue{background:var(--deep);color:var(--ice)} .card.clue .lbl{color:var(--gold)}
+
+  /* GU Challenge card */
+  .chal{background:linear-gradient(135deg,#fff6dd,#ffeec2);border:2px solid var(--gold);border-radius:14px;padding:14px 16px;margin:0 0 18px;position:relative}
+  .chal .ck{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#9a6b00;display:flex;align-items:center;gap:6px}
+  .chal h3{margin:4px 0 4px;font-size:19px;font-weight:600;color:var(--deep)}
+  .chal p{margin:0 0 12px;font-size:15px;line-height:1.5;color:#3f3415}
+  .chal .go{display:inline-flex;align-items:center;gap:8px;text-decoration:none;background:var(--deep);color:#fff;border-radius:8px;padding:10px 16px;font-weight:600;font-size:15px}
+  .chal .go:hover{background:var(--teal)}
+  .chal .go.soon{background:#cdbf9a;color:#5b4d24;cursor:default}
+  .chal .note{display:block;margin-top:8px;font-size:12.5px;color:#7a6a3a}
+  .door .cbadge{align-self:flex-start;display:inline-block;font-size:11px;font-weight:700;color:#9a6b00;background:#fff1c9;border-radius:999px;padding:2px 8px;margin-top:4px}
+  .door.today .cbadge{background:var(--gold);color:var(--deep)}
+  .wheelwrap{display:flex;flex-direction:column;align-items:center;gap:10px;margin:4px 0 12px}
+  .wheel{width:250px;height:250px;border-radius:50%;border:6px solid var(--deep);position:relative;transition:transform 3.6s cubic-bezier(.17,.89,.2,1);box-shadow:0 8px 24px rgba(7,65,80,.25);
+    background:conic-gradient(#3DBDDF 0 30deg,#EDFBFF 30deg 60deg,#F4C35B 60deg 90deg,#9fe0f2 90deg 120deg,#3DBDDF 120deg 150deg,#EDFBFF 150deg 180deg,#F4C35B 180deg 210deg,#9fe0f2 210deg 240deg,#3DBDDF 240deg 270deg,#EDFBFF 270deg 300deg,#F4C35B 300deg 330deg,#9fe0f2 330deg 360deg)}
+  .wheel::after{content:"";position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:var(--deep);border:3px solid var(--gold)}
+  .wheel span{position:absolute;left:50%;top:50%;font-size:21px;line-height:1}
+  .pointer{width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:22px solid var(--deep);margin-bottom:-14px;position:relative;z-index:2}
+  .spinres{font-weight:700;color:var(--deep);min-height:22px;text-align:center;font-size:16.5px;max-width:420px;line-height:1.4}
+  .chal .go.alt{background:var(--white);color:var(--deep);border:2px solid var(--deep);margin-left:6px}
+  .chal .go.alt:hover{background:var(--ice)}
+  a.chip{text-decoration:none} a.chip:hover{border-color:var(--cyan)}
+  .chanlink{display:inline-block;margin-top:6px;font-weight:600;color:#a06a00}
+
+  /* Word game */
+  .wgrid{display:grid;grid-template-rows:repeat(6,1fr);gap:6px;max-width:290px;margin:4px auto 12px}
+  .wrow{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .wcell{aspect-ratio:1;border:2px solid #cdeaf3;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;text-transform:uppercase;background:var(--white)}
+  .wcell.filled{border-color:var(--muted)}
+  .wcell.g{background:#3bb27a;border-color:#3bb27a;color:#fff}
+  .wcell.y{background:var(--gold);border-color:var(--gold);color:var(--deep)}
+  .wcell.x{background:#9fb6bd;border-color:#9fb6bd;color:#fff}
+  .kb{display:grid;gap:5px;max-width:470px;margin:0 auto}
+  .kbr{display:flex;gap:5px;justify-content:center}
+  .key{flex:1;min-width:0;max-width:40px;height:44px;border:none;border-radius:6px;background:#dcecf1;color:var(--deep);font-weight:700;font-size:14px}
+  .key.wide{max-width:64px;font-size:12px}
+  .key.enter{max-width:84px;background:var(--teal);color:#fff}
+  .key.enter.ready{background:var(--gold);color:var(--deep);animation:nudge 1s ease-in-out infinite}
+  @keyframes nudge{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+  .key.g{background:#3bb27a;color:#fff}.key.y{background:var(--gold)}.key.x{background:#9fb6bd;color:#fff}
+  .gmsg{text-align:center;min-height:22px;font-weight:600;color:var(--teal);margin:4px 0 10px}
+
+  /* Memory */
+  .mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:360px;margin:0 auto}
+  .mcard{aspect-ratio:1;border:none;border-radius:10px;background:linear-gradient(160deg,var(--teal),var(--deep));font-size:30px;color:transparent;position:relative;transition:transform .3s}
+  .mcard::after{content:"❄";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.5);font-size:22px}
+  .mcard.up,.mcard.done{background:var(--ice);color:inherit;transform:rotateY(180deg) scaleX(-1)}
+  .mcard.up::after,.mcard.done::after{content:""}
+  .mcard.done{background:#e3f8ee}
+
+  /* Catcher */
+  .cwrap{position:relative;border-radius:12px;overflow:hidden;background:linear-gradient(#0b5266,#074150)}
+  #cv{display:block;width:100%;height:300px;touch-action:none}
+  .chud{display:flex;justify-content:space-between;font-size:14px;margin:8px 2px 0;color:var(--muted)}
+
+  /* Finale */
+  .pinput{width:100%;padding:12px 14px;font-size:17px;border:2px solid #cdeaf3;border-radius:10px;font-family:inherit;text-transform:uppercase;letter-spacing:.06em;color:var(--deep)}
+  .pinput:focus{outline:none;border-color:var(--cyan)}
+  .wordchips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+  .wc{padding:5px 10px;border-radius:999px;font-size:13px;font-weight:600;background:#eef4f6;color:#8aa9b2}
+  .wc.ok{background:#e3f8ee;color:#2a8a5b}
+  .holiday{display:none;text-align:center;background:radial-gradient(circle at 50% 0%,#0b6c86,var(--deep) 70%);color:var(--ice);border-radius:14px;padding:30px 20px 34px;position:relative;overflow:hidden}
+  .holiday.show{display:block;animation:pop .5s ease}
+  .holiday h3{font-size:30px;font-weight:500;margin:10px 0 8px;color:var(--white)}
+  .holiday p{font-size:16px;line-height:1.6;max-width:460px;margin:0 auto 10px}
+  .holiday .from{color:var(--gold);font-weight:600;margin-top:16px}
+  .twinkle{position:absolute;color:var(--gold);animation:tw 1.8s ease-in-out infinite}
+  @keyframes tw{0%,100%{opacity:.2;transform:scale(.7)}50%{opacity:1;transform:scale(1.1)}}
+
+  /* Toast + sleigh */
+  #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:var(--deep);color:var(--ice);padding:12px 18px;border-radius:12px;font-size:14.5px;z-index:200;box-shadow:0 10px 30px rgba(0,0,0,.3);transition:transform .35s cubic-bezier(.2,1.3,.4,1);max-width:90vw;text-align:center;opacity:0}
+  #toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+  #toast b{color:var(--gold)}
+  #sleigh{position:fixed;top:14%;left:-260px;font-size:40px;z-index:150;pointer-events:none;white-space:nowrap;display:none}
+  #sleigh.fly{display:block;animation:fly 4.2s linear forwards}
+  @keyframes fly{0%{left:-260px;transform:translateY(0)}25%{transform:translateY(-30px)}50%{transform:translateY(10px)}75%{transform:translateY(-40px)}100%{left:110vw;transform:translateY(-80px)}}
+
+  /* Easter egg: holiday cat */
+  #cat{position:absolute;bottom:4px;left:-90px;z-index:4;display:none;background:none;border:none;padding:4px;cursor:pointer;font-size:36px;line-height:1;filter:drop-shadow(0 3px 2px rgba(0,0,0,.18))}
+  #cat .body{display:inline-block;transform:scaleX(-1)}
+  #cat .hat{position:absolute;font-size:17px;top:-6px;left:24px;transform:rotate(18deg)}
+  #cat.walk{display:block;animation:catwalk 16s linear forwards}
+  #cat.walk .body{animation:catbob .45s ease-in-out infinite}
+  #cat.hop .body{animation:cathop .5s ease-out 2}
+  #cat.sit{display:block;left:72%}
+  @keyframes catwalk{from{left:-90px}to{left:calc(100% + 90px)}}
+  @keyframes catbob{0%,100%{transform:scaleX(-1) translateY(0)}50%{transform:scaleX(-1) translateY(-3px)}}
+  @keyframes cathop{0%,100%{transform:scaleX(-1) translateY(0)}40%{transform:scaleX(-1) translateY(-26px)}}
+  .card.psst{background:#f1ecff;color:#3c2a6e} .card.psst .lbl{color:#6b4fc4}
+
+  /* Easter egg: grinch */
+  body.grinch{filter:hue-rotate(95deg) saturate(1.6);transition:filter .6s}
+
+  /* Easter egg: classic SharePoint 2007 */
+  body.classic{font-family:Tahoma,Verdana,Arial,sans-serif;background:#fff;--radius:0px}
+  body.classic header{background:linear-gradient(#5d8fd2,#2c5aa0);padding:0 0 20px}
+  body.classic header::after{display:none}
+  body.classic .classic-bar{display:flex;gap:18px;background:linear-gradient(#f3f6fb,#d6e1f2);color:#1f3f75;border-bottom:1px solid #8ba5cf;font-size:11px;padding:4px 10px;margin-bottom:16px;position:relative;z-index:3}
+  body.classic .classic-bar span:first-child{background:linear-gradient(#ffe9a8,#ffc74a);border:1px solid #c79b2b;padding:0 6px;color:#3b2a00}
+  body.classic h1{font-family:Tahoma,Verdana,sans-serif;font-size:24px;color:#fff}
+  body.classic .kicker{color:#ffe9a8}
+  body.classic .door{border-radius:0;background:linear-gradient(#fff,#e9eff8);border:1px solid #8ba5cf;box-shadow:none}
+  body.classic .door .num{color:#2c5aa0}
+  body.classic .door.today{background:linear-gradient(#ffe9a8,#ffc74a);color:#3b2a00;animation:none}
+  body.classic .door.today .num{color:#3b2a00}
+  body.classic .chip{border-radius:0;background:#f3f6fb;border-color:#8ba5cf;color:#1f3f75}
+  body.classic .modal{border-radius:0}
+  body.classic .mhead{background:linear-gradient(#5d8fd2,#2c5aa0)}
+
+  @media (prefers-reduced-motion:reduce){
+    .door.today{animation:none}
+    .modal{animation:none}
+  }
+</style>
+</head>
+<body>
+<!-- GU Advent 2026 · Gravity Union -->
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<header>
+  <button id="cat" aria-label="A holiday cat"><span class="body">🐈</span><span class="hat">🎅</span></button>
+  <div class="classic-bar" aria-hidden="true"><span>Site Actions ▾</span><span>Browse</span><span>Page</span><span>Publish</span><span style="margin-left:auto">Welcome, Consultant ▾</span></div>
+  <div class="hwrap">
+    <div class="tree" aria-hidden="false">
+      <svg viewBox="0 0 88 110" role="img" aria-label="Christmas tree">
+        <rect x="38" y="92" width="12" height="14" rx="2" fill="#5b3a1e"/>
+        <polygon points="44,22 14,62 30,62 8,94 80,94 58,62 74,62" fill="#3DBDDF" opacity=".25"/>
+        <polygon points="44,26 18,60 32,60 12,92 76,92 56,60 70,60" fill="#EDFBFF" opacity=".92"/>
+        <circle cx="34" cy="70" r="3.2" fill="#F4C35B"/><circle cx="54" cy="56" r="3.2" fill="#3DBDDF"/>
+        <circle cx="48" cy="80" r="3.2" fill="#005D75"/><circle cx="28" cy="86" r="3" fill="#3DBDDF"/>
+        <circle cx="62" cy="84" r="3" fill="#F4C35B"/><circle cx="42" cy="46" r="3" fill="#F4C35B"/>
+        <g id="star" role="button" tabindex="0" aria-label="Tree star">
+          <polygon points="44,2 48,11 58,11 50,17 53,27 44,21 35,27 38,17 30,11 40,11" fill="#F4C35B" stroke="#fff" stroke-width="1"/>
+        </g>
+      </svg>
+    </div>
+    <div>
+      <p class="kicker" id="kicker">Gravity Union · Advent 2026</p>
+      <h1 id="title">16 Days of SharePoint Cheer</h1>
+      <p class="sub" id="subtitle"></p>
+    </div>
+  </div>
+</header>
+
+<div class="status">
+  <span class="chip" id="todayChip">📅 <span></span></span>
+  <span style="display:flex;gap:10px;flex-wrap:wrap"><a class="chip" id="chanChip" target="_blank" rel="noopener" style="display:none">💬 <b></b> ↗</a>
+  <span class="chip" id="eggChip" title="Psst. Some things on this page aren't what they seem.">✨ <b id="eggCount">0</b>/5 secrets found</span></span>
+</div>
+
+<main>
+  <div class="grid" id="grid" role="list"></div>
+</main>
+
+<footer>
+  <span id="footerText"></span>
+  <button id="present404" aria-label="A tiny present">🎁</button>
+</footer>
+
+<div class="backdrop" id="backdrop" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="modal" id="modal"></div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="sleigh" aria-hidden="true">🦌🦌🦌🛷🎅</div>
+
+<script>
+/* ============================================================
+   CONFIG — all the words live here. Edit freely.
+   Door types: trivia | joke | game | finale
+   Optional on any door: tip, cozy, clue (scavenger hunt)
+   ============================================================ */
+const CONFIG = {
+  kicker: "Gravity Union · Advent 2026",
+  title: "16 Days of SharePoint Cheer",
+  subtitle: "One door opens every workday until the break: trivia, games, terrible jokes, a tiny tip a day, 12 GU Challenges from Dec 8, and a scavenger hunt with a surprise on Dec 23. (Some things on this page hide secrets.)",
+  footer: "Made with ❄️ for the GU team",
+  storageKey: "guAdvent2026",
+
+  /* GU Advent Teams channel. Paste the "Get link to channel" URL here.
+     While empty, the channel chip and share buttons stay hidden / say "coming soon". */
+  channelUrl: "",
+  channelLabel: "GU Advent channel",
+
+  doors: [
+    { date:"2026-12-02", type:"trivia", icon:"🎄", title:"Where it all began",
+      question:"In what year did SharePoint first ship (as SharePoint Portal Server)?",
+      options:["1998","2001","2003","2007"], answer:1,
+      fact:"SharePoint Portal Server 2001 kicked it all off. Which makes SharePoint old enough to rent a car. 🚗",
+      tip:"Press <b>Win + .</b> (period) anywhere in Windows to open the emoji picker. Your Teams messages will never be un-festive again. 🎅",
+      cozy:"Kick things off: post a photo of your holiday mug ☕ in the Advent channel." },
+
+    { date:"2026-12-03", type:"joke", icon:"🛋️", title:"A site in need of support",
+      setup:"Why did the SharePoint site go to therapy?",
+      punch:"It had unresolved issues with broken inheritance. 😔",
+      tip:"Sharing a file with someone who already has access? Set the link to <b>People with existing access</b> so you don't create a new sharing link or change permissions.",
+      clue:"❄️ Hunt word #1 is curled up with our furriest teammates. Paws, whiskers and tails ahead. Look for the snowflake on their page." },
+
+    { date:"2026-12-04", type:"game", game:"word", icon:"🔤", title:"Word of the Day",
+      intro:"Guess the 5-letter M365 word in 6 tries. Type a word and press <b>Enter</b> to check it. Green = right spot, gold = in the word, grey = not in it.",
+      word:"FLOWS",
+      tip:"In Teams, press <b>Ctrl + .</b> (period) to see every keyboard shortcut." },
+
+    { date:"2026-12-07", type:"trivia", icon:"📜", title:"Santa's very long list",
+      question:"Santa's naughty-or-nice list just hit 5,001 names and the view stopped loading. What's the SharePoint list view threshold?",
+      options:["500","2,000","5,000","30 million"], answer:2,
+      fact:"5,000 items per view. (The list itself can hold up to 30 million.) Santa should have indexed the Naughty column. 🎅📇",
+      tip:"Need to update lots of list items at once? Use <b>Edit in grid view</b> and edit them like a spreadsheet." },
+
+    { date:"2026-12-08", type:"joke", icon:"🔐", title:"Christmas: saved",
+      setup:"How did the Grinch's plan to steal Christmas fail this year?",
+      punch:"He couldn't get past MFA. Conditional Access 1, Grinch 0. 💚",
+      tip:"Press <b>Win + V</b> to open your clipboard history and paste something you copied 5 copies ago.",
+      psst:"Speaking of the Grinch… click an empty spot on the calendar, then type <b>grinch</b> and see what happens. 💚",
+      clue:"❄️ Hunt word #2 is waiting where we go to plan our well-earned breaks. Very on-theme this month. Look for the snowflake." },
+
+    { date:"2026-12-09", type:"trivia", icon:"⚡", title:"What's in a name?",
+      question:"Before it became Power Automate in 2019, what was it called?",
+      options:["Microsoft Flow","Logic Express","Power Workflow","SharePoint Designer 2013"], answer:0,
+      fact:"Microsoft Flow! (SharePoint Designer workflows are still out there somewhere, rattling chains like Marley's ghost. 👻)",
+      tip:"In Power Automate, use <b>Configure run after</b> on an action so it runs when a previous step fails. That's how you build real error handling.",
+      psst:"Feeling nostalgic? Click an empty spot on the calendar, then type <b>classic</b>. 💾" },
+
+    { date:"2026-12-10", type:"game", game:"memory", icon:"🃏", title:"Festive memory match",
+      intro:"Flip two cards at a time and find all 8 pairs in as few moves as possible. 🎯",
+      symbols:["🎄","⛄","🎁","🦌","🔔","⭐","🍪","🧦"],
+      tip:"<b>Win + Shift + S</b> snips any part of your screen straight to the clipboard. Handy for sharing your memory-match score. 😉",
+      cozy:"Post a screenshot of your move count in the Advent channel. Can anyone beat the team record? 📸" },
+
+    { date:"2026-12-11", type:"joke", icon:"🤔", title:"The consultant's answer",
+      setup:"A kid asks a consultant: \"Will Santa come tonight?\"",
+      punch:"\"It depends.\" ...Then sends a 14-page SOW with three delivery options. 📄",
+      tip:"Hover over a Teams message, open <b>⋯ → Save this message</b>, and find it later under Saved.",
+      cozy:"Friday prompt: share your all-time favourite holiday movie in the Advent channel. 🎬",
+      clue:"❄️ Hunt word #3 is where you'd go to see where your GU journey could lead next. Look for the snowflake." },
+
+    { date:"2026-12-14", type:"trivia", icon:"🗑️", title:"Oops, I deleted it",
+      question:"How long do deleted items stay recoverable in the SharePoint Online recycle bin (both stages)?",
+      options:["30 days","60 days","93 days","Forever"], answer:2,
+      fact:"93 days from the moment it's deleted. Very handy for the post-holiday \"wait, where did my file go?\" moment.",
+      tip:"Overwrote a doc by accident? Open the file's <b>⋯ → Version history</b> and restore an earlier version." },
+
+    { date:"2026-12-15", type:"game", game:"catcher", icon:"🌨️", title:"Snowflake catcher",
+      intro:"Move the mug with your mouse, finger or ← → keys. Catch snowflakes for 30 seconds. Avoid the coal: it's a 429 and you'll get throttled. 🐢",
+      tip:"In Excel, <b>Ctrl + ;</b> inserts today's date. <b>Ctrl + Shift + ;</b> inserts the time." },
+
+    { date:"2026-12-16", type:"joke", icon:"🧝", title:"Elf on the Shelf, explained",
+      setup:"What is the Elf on the Shelf, really?",
+      punch:"A Teams presence indicator with commitment issues. 🟢 Always \"Available\". Always watching.",
+      tip:"Right-click a chat in Teams and choose <b>Pin</b> to keep your most important conversations at the top.",
+      clue:"❄️ Hunt word #4 is hiding with the team that makes GU look good (and helped build these challenges!). Look for the snowflake." },
+
+    { date:"2026-12-17", type:"trivia", icon:"👥", title:"Happy birthday, Teams",
+      question:"In what year did Microsoft Teams become generally available worldwide?",
+      options:["2015","2016","2017","2019"], answer:2,
+      fact:"March 2017. It was announced in late 2016, then launched globally the following spring.",
+      tip:"<b>Ctrl + Shift + M</b> mutes and unmutes you in a Teams meeting. Perfect for when the kettle whistles.",
+      cozy:"Ugly sweater Thursday! 🧶 Wear your most festive top to today's calls." },
+
+    { date:"2026-12-18", type:"game", game:"emoji", icon:"🧩", title:"Emoji riddles",
+      intro:"Each emoji combo is an M365 app or feature. Can you get all six?",
+      riddles:[
+        { e:"☁️📁", options:["OneDrive","Azure Files","Dropbox","Planner"], answer:0 },
+        { e:"⚡🔁", options:["Power BI","Power Automate","Power Pages","Copilot"], answer:1 },
+        { e:"🗂️🌐🏢", options:["Exchange","Viva Engage","SharePoint","Bookings"], answer:2 },
+        { e:"🔒📄🏷️", options:["Sticky Notes","Sensitivity labels","Forms","To Do"], answer:1 },
+        { e:"♾️🧩✍️", options:["Loop","Whiteboard","Clipchamp","Stream"], answer:0 },
+        { e:"📊👀✨", options:["Visio","Power BI","Project","Sway"], answer:1 }
+      ],
+      tip:"Drop a <b>Loop component</b> (a table, checklist or list) into a Teams chat and everyone can co-edit it right there in the conversation.",
+      cozy:"Festive photo Friday! 🐾 Share a photo of your pet in holiday decor in the Advent channel. No pet? A photo of yourself in holiday decor counts too! 🎄" },
+
+    { date:"2026-12-21", type:"joke", icon:"🔴", title:"The original status light",
+      setup:"Why was Rudolph made team lead?",
+      punch:"His nose was the original presence indicator. Red means \"Do Not Disturb, I'm flying.\" 🦌",
+      tip:"Heading off for the break? Set up <b>Automatic replies</b> in Outlook <i>before</i> your last day, not at 11:58 pm on it. 😉",
+      clue:"❄️ Hunt word #5, the last one, is right where every GU day begins: the front door of Mission Control. Look for the snowflake." },
+
+    { date:"2026-12-22", type:"trivia", icon:"📦", title:"One very big present",
+      question:"What's the largest single file you can upload to SharePoint or OneDrive?",
+      options:["2 GB","15 GB","100 GB","250 GB"], answer:3,
+      fact:"250 GB. That's a lot of holiday photos. (Please don't test it.)",
+      tip:"Send a colleague a <b>Praise</b> badge in Teams. You'll find it under the <b>+ (Actions and apps)</b> button in the chat box.",
+      cozy:"Spread some cheer: send someone a quick thank-you for something they did this year. 💌" },
+
+    { date:"2026-12-23", type:"finale", icon:"🎁", title:"The grand finale",
+      intro:"You followed the snowflakes. Enter the five hunt words, in order, to unlock your holiday card.",
+      passHash:["29xuxnhxxz","1itdisn135e","w4sz8yym4b","1cbpq3oql0h","b475hapho2"],
+      cardTitle:"Happy Holidays, Team! 🎄",
+      cardText:"Thank you for a year of brilliant work: the migrations, the workshops, the late-night flows, and all the times you said \"it depends\" (and were right). Rest, recharge, and enjoy the break.",
+      cardFrom:"From all of us at Gravity Union ❄️" }
+  ],
+
+  /* ----------------------------------------------------------
+     GU CHALLENGES (from Marketing). One per door, Dec 8 to 23.
+     url:"https://..." = button link · url:"channel" = the GU Advent Teams channel
+     url:"" shows "Link coming soon" · share:"..." adds a second button to the channel
+     kind:"fortune" shows the Holiday Fortune Wheel (picks one of `fortunes`).
+     ---------------------------------------------------------- */
+  challenges: [
+    { day:1,  date:"2026-12-08", icon:"🔎", title:"MC Scavenger Hunt",
+      challenge:"Find the hidden holiday icon somewhere in Mission Control. No prizes, just bragging rights! 🎅",
+      share:"Found it? Share in the Advent channel" },
+    { day:2,  date:"2026-12-09", icon:"💬", title:"Make GU Better",
+      challenge:"Complete the Great Place to Work (GPTW) survey.",
+      button:"Go to the GPTW survey", url:"https://gravityunion.sharepoint.com/SitePages/Great-Place-to-Work.aspx" },
+    { day:3,  date:"2026-12-10", icon:"🧠", title:"Show Off Your Skills",
+      challenge:"Update your Microsoft 365 profile with at least 3 skills.",
+      button:"Open my M365 profile", url:"" },
+    { day:4,  date:"2026-12-11", icon:"❓", title:"GU Trivia",
+      challenge:"Answer a fun question about GU history, people, or projects.",
+      button:"Take the quiz", url:"" },
+    { day:5,  date:"2026-12-14", icon:"📣", title:"Spread Some Cheer",
+      challenge:"Give a shout-out to someone who helped you this year.",
+      button:"Post your shout-out in the Advent channel", url:"channel" },
+    { day:6,  date:"2026-12-15", icon:"🤥", title:"Two Truths and a Lie",
+      challenge:"Guess which fun fact about a GU colleague is made up.",
+      button:"Spot the lie", url:"" },
+    { day:7,  date:"2026-12-16", icon:"💎", title:"Hidden Gem",
+      challenge:"Discover a useful tool or resource in Mission Control you didn't know existed.",
+      button:"Reveal today's hidden gem", url:"" },
+    { day:8,  date:"2026-12-17", icon:"☕", title:"Holiday This or That",
+      challenge:"Vote on a fun holiday debate: eggnog or hot chocolate?",
+      button:"Cast your vote", url:"" },
+    { day:9,  date:"2026-12-18", icon:"🧒", title:"GU Guess Who?",
+      challenge:"Match a childhood photo, pet photo, or fun fact to a GU colleague.",
+      button:"Play Guess Who", url:"" },
+    { day:10, date:"2026-12-21", icon:"🤖", title:"AI Holiday Challenge",
+      challenge:"Use Copilot to create a ridiculous holiday greeting, then share your creation!",
+      button:"Share it in the Advent channel", url:"channel" },
+    { day:11, date:"2026-12-22", icon:"🔮", title:"Holiday Fortune Wheel", kind:"fortune",
+      challenge:"Spin the wheel to reveal your fortune for 2027, then share it in the Advent channel! Don't like it? Spin again. 😉",
+      share:"Share your fortune in the Advent channel",
+      fortunes:[
+        { e:"📭", t:"Your inbox will reach zero in 2027." },
+        { e:"⚡", t:"Every flow you build will run on the first try." },
+        { e:"🖥️", t:"No meeting will start with \"Can everyone see my screen?\"" },
+        { e:"⏱️", t:"Your timesheets will fill themselves in." },
+        { e:"📄", t:"A client will say: \"The scope is perfect as is.\"" },
+        { e:"🔍", t:"You will find the right file on your first search." },
+        { e:"📶", t:"Your Wi-Fi will never drop during a demo." },
+        { e:"🔐", t:"All your permissions will inherit exactly as planned." },
+        { e:"🤖", t:"Copilot will write your status report, and it'll be great." },
+        { e:"☕", t:"Your coffee will stay the perfect temperature all year." },
+        { e:"📚", t:"Someone will finally read the documentation." },
+        { e:"☁️", t:"Your OneDrive will never say \"sync pending\" again." }
+      ] },
+    { day:12, date:"2026-12-23", icon:"📸", title:"Year in Review",
+      challenge:"Share a favourite GU memory, accomplishment, or funny moment from 2026.",
+      button:"Share your memory in the Advent channel", url:"channel" }
+  ]
+};
+</script>
+
+<script>
+(() => {
+"use strict";
+const $ = (s, r=document) => r.querySelector(s);
+const params = new URLSearchParams(location.search);
+const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- storage (safe inside iframes) ---------- */
+const store = {
+  data: { opened:{}, eggs:{}, best:0 },
+  load(){ try{ const v = localStorage.getItem(CONFIG.storageKey); if(v) this.data = Object.assign(this.data, JSON.parse(v)); }catch(e){} },
+  save(){ try{ localStorage.setItem(CONFIG.storageKey, JSON.stringify(this.data)); }catch(e){} }
+};
+if (params.get("reset")) { try{ localStorage.removeItem(CONFIG.storageKey); }catch(e){} }
+store.load();
+
+/* ---------- dates ---------- */
+const pad = n => String(n).padStart(2,"0");
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const h53 = (str, seed = 2026) => { let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+  for (let i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507); h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507); h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36); };
+const elf = h53(params.get("elf") || "") === "1lkw2nv1f1o";
+const todayStr = elf && /^\d{4}-\d{2}-\d{2}$/.test(params.get("date")||"") ? params.get("date") : ymd(new Date());
+const unlockAll = elf && params.get("unlock") === "all";
+const parse = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const fmt = (s, opts) => parse(s).toLocaleDateString("en-CA", opts);
+const isOpen = door => unlockAll || door.date <= todayStr;
+
+/* ---------- header text ---------- */
+$("#kicker").textContent = CONFIG.kicker;
+$("#title").textContent = CONFIG.title;
+$("#subtitle").textContent = CONFIG.subtitle;
+$("#footerText").textContent = CONFIG.footer;
+const first = CONFIG.doors[0].date, last = CONFIG.doors[CONFIG.doors.length-1].date;
+$("#todayChip span").textContent =
+  todayStr < first ? `Doors start opening ${fmt(first,{weekday:"long",month:"short",day:"numeric"})}` :
+  todayStr > last  ? "All doors are open. Happy holidays! 🎄" :
+  `Today is ${fmt(todayStr,{weekday:"long",month:"long",day:"numeric"})}`;
+
+/* ---------- GU challenges ---------- */
+const chalFor = date => (CONFIG.challenges || []).find(c => c.date === date);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeHttps = u => /^https:\/\//i.test(u || "") ? esc(u) : "";
+const channel = safeHttps(CONFIG.channelUrl);
+const linkBtn = (url, label, cls="") => `<a class="go ${cls}" href="${url}" target="_blank" rel="noopener">${label} ↗</a>`;
+function chalHTML(c){
+  let primary = "";
+  if (c.url === "channel") primary = channel ? linkBtn(channel, c.button) : `<span class="go soon" aria-disabled="true">💬 Advent channel coming soon</span>`;
+  else if (c.button) primary = safeHttps(c.url) ? linkBtn(safeHttps(c.url), c.button) : `<span class="go soon" aria-disabled="true">🔗 Link coming soon</span>`;
+  const share = c.share && channel ? linkBtn(channel, c.share + " 💬", primary ? "alt" : "") : "";
+  const btns = primary || share ? `${primary}${share}<span class="note">Opens in a new tab.</span>` : "";
+  const wheel = c.kind === "fortune" ? `<div class="wheelwrap"><div class="pointer"></div><div class="wheel" id="wheel">
+      ${c.fortunes.map((f,i)=>`<span style="transform:rotate(${i*30+15}deg) translate(0,-92px) rotate(${-(i*30+15)}deg) translate(-50%,-50%)">${f.e}</span>`).join("")}
+    </div><button class="btn" id="spinBtn">Spin! 🎡</button><div class="spinres" id="spinRes" aria-live="polite"></div></div>` : "";
+  return `<div class="chal"><div class="ck">🏅 GU Challenge · Day ${c.day} of 12</div>
+    <h3>${c.icon} ${c.title}</h3><p>${c.challenge}</p>${wheel}
+    ${btns ? `<div id="chalBtn"${c.kind === "fortune" ? ' style="display:none"' : ""}>${btns}</div>` : ""}</div>`;
+}
+function chalMount(m, c){
+  const b = $("#spinBtn", m); if (!b) return;
+  let turns = 0, last = -1, busy = false;
+  b.addEventListener("click", () => {
+    if (busy) return; busy = true; b.disabled = true;
+    const w = $("#wheel", m), n = c.fortunes.length, seg = 360 / n;
+    let i; do { i = Math.floor(Math.random()*n); } while (i === last && n > 1); last = i;
+    // bring slice i's centre under the top pointer, with a little wobble inside the slice
+    const target = (360 - (i*seg + seg/2) + (Math.random()-.5)*seg*.6 + 360) % 360;
+    turns += 1440 + ((target - (turns % 360)) + 360) % 360;
+    if (reduceMotion) w.style.transition = "none";
+    w.style.transform = `rotate(${turns}deg)`;
+    $("#spinRes", m).textContent = "";
+    setTimeout(() => {
+      $("#spinRes", m).textContent = `🔮 ${c.fortunes[i].e} ${c.fortunes[i].t}`;
+      const cb = $("#chalBtn", m); if (cb) cb.style.display = "";
+      b.textContent = "Spin again 🎡"; b.disabled = false; busy = false; burst(w);
+    }, reduceMotion ? 50 : 3700);
+  });
+}
+
+if (channel){ const cc = $("#chanChip"); cc.href = channel; $("b", cc).textContent = CONFIG.channelLabel; cc.style.display = ""; }
+
+/* ---------- grid ---------- */
+const typeLabel = { trivia:"Trivia", joke:"Joke", game:"Game", finale:"Finale" };
+function renderGrid(){
+  const grid = $("#grid"); grid.innerHTML = "";
+  CONFIG.doors.forEach((door, i) => {
+    const open = isOpen(door), today = door.date === todayStr;
+    const b = document.createElement("button");
+    b.className = "door" + (open ? "" : " locked") + (today ? " today" : "") + (store.data.opened[door.date] ? " opened" : "");
+    b.setAttribute("role","listitem");
+    const day = parse(door.date).getDate();
+    const when = fmt(door.date,{weekday:"short",month:"short",day:"numeric"});
+    b.innerHTML = `<span class="icon">${open ? (store.data.opened[door.date] ? door.icon : "✨") : "🔒"}</span>
+      <span class="num">${day}</span>${chalFor(door.date) ? `<span class="cbadge">🏅 GU Challenge</span>` : ""}
+      <span>${open ? `<span class="tag">${today ? "Today" : typeLabel[door.type]}</span>` : ""}
+      ${open && store.data.opened[door.date] ? `<span class="dtitle">${door.title}</span>` : ""}<span class="when" style="display:block;margin-top:4px">${open ? when : "Opens " + when}</span></span>
+      <span class="ribbon">OPENED</span>`;
+    b.setAttribute("aria-label", open ? `Door ${i+1}, ${when}, ${typeLabel[door.type]}` : `Door ${i+1}, locked until ${when}`);
+    if (open) b.addEventListener("click", () => openDoor(door));
+    else { b.setAttribute("aria-disabled","true"); b.addEventListener("click", () => toast(`No peeking! 🎅 This door opens ${when}.`)); }
+    grid.appendChild(b);
+  });
+}
+
+/* ---------- embed awareness ----------
+   Inside the SharePoint Embed web part the calendar is one tall iframe, and the
+   person may have scrolled so its top is off-screen. Pop-ups and messages are
+   placed next to where they last clicked, so they always appear in view. */
+let embedded = false; try { embedded = window.self !== window.top; } catch(e){ embedded = true; }
+if (params.get("embed") === "1") embedded = true;   // test the embed behaviour on the direct link
+let lastY = null;
+document.addEventListener("pointerdown", e => { lastY = e.clientY; }, true);
+document.addEventListener("focusin", e => { if (e.target && e.target.getBoundingClientRect && e.target !== document.body) lastY = e.target.getBoundingClientRect().top + 20; }, true);
+const nearClick = (offset, height) => {
+  if (!embedded || lastY == null) return null;
+  return Math.max(8, Math.min(lastY + offset, window.innerHeight - height - 8));
+};
+
+/* ---------- modal ---------- */
+let cleanup = null;
+const backdrop = $("#backdrop"), modal = $("#modal");
+function showModal(html, onMount){
+  modal.innerHTML = html;
+  backdrop.classList.add("show");
+  $(".close", modal)?.addEventListener("click", closeModal);
+  const y = nearClick(-60, modal.offsetHeight + 48);
+  modal.style.marginTop = y == null ? "" : Math.max(0, y - 24) + "px";
+  $(".close", modal)?.focus({ preventScroll: true });
+  cleanup = onMount ? onMount(modal) : null;
+}
+function closeModal(){
+  if (typeof cleanup === "function") cleanup();
+  cleanup = null;
+  backdrop.classList.remove("show");
+  modal.innerHTML = "";
+}
+backdrop.addEventListener("click", e => { if (e.target === backdrop) closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && backdrop.classList.contains("show")) closeModal(); });
+
+const head = (icon, date, title) => `<div class="mhead"><span class="big">${icon}</span><div>
+  <div class="date">${date}</div><h2 id="mTitle">${title}</h2></div>
+  <button class="close" aria-label="Close">✕</button></div>`;
+const extras = d => (d.clue ? `<div class="card clue"><span class="ci">🧭</span><div class="ct"><span class="lbl">Scavenger hunt</span>${d.clue}</div></div>` : "")
+  + (d.cozy ? `<div class="card cozy"><span class="ci">☕</span><div class="ct"><span class="lbl">Cozy challenge</span>${d.cozy}${channel ? `<br><a class="chanlink" href="${channel}" target="_blank" rel="noopener">💬 Share it in the ${esc(CONFIG.channelLabel)} ↗</a>` : ""}</div></div>` : "")
+  + (d.psst ? `<div class="card psst"><span class="ci">🤫</span><div class="ct"><span class="lbl">Psst… a secret</span>${d.psst}</div></div>` : "")
+  + (d.tip ? `<div class="card tip"><span class="ci">💡</span><div class="ct"><span class="lbl">Today's tiny tip</span>${d.tip}</div></div>` : "");
+
+function openDoor(d){
+  store.data.opened[d.date] = true; store.save(); renderGrid();
+  const date = fmt(d.date,{weekday:"long",month:"long",day:"numeric"});
+  let body = "", mount = null;
+  if (d.type === "trivia"){
+    body = `<p class="lead">${d.question}</p><div class="opts">${d.options.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join("")}</div>
+      <div class="reveal" id="rev"></div>`;
+    mount = m => {
+      m.querySelectorAll(".opt").forEach(btn => btn.addEventListener("click", () => {
+        const i = +btn.dataset.i;
+        m.querySelectorAll(".opt").forEach((b,j) => { b.disabled = true; if (j === d.answer) b.classList.add("right"); });
+        if (i !== d.answer) btn.classList.add("wrong");
+        const r = $("#rev", m); r.innerHTML = (i === d.answer ? "🎉 <b>Correct!</b> " : "🙈 <b>Not quite.</b> ") + d.fact; r.classList.add("show");
+        if (i === d.answer) burst(btn);
+      }));
+    };
+  } else if (d.type === "joke"){
+    body = `<p class="lead">${d.setup}</p><button class="btn" id="pb">Reveal the punchline 🥁</button><div class="reveal" id="rev">${d.punch}</div>`;
+    mount = m => { $("#pb",m).addEventListener("click", e => { $("#rev",m).classList.add("show"); e.target.remove(); }); };
+  } else if (d.type === "game"){
+    body = `<p class="lead" style="font-size:15px">${d.intro}</p><div id="game"></div>`;
+    mount = m => GAMES[d.game]($("#game", m), d);
+  } else if (d.type === "finale"){
+    body = finaleHTML(d);
+    mount = m => finaleMount(m, d);
+  }
+  const ch = chalFor(d.date);
+  showModal(head(d.icon, date, d.title) + `<div class="mbody">${ch ? chalHTML(ch) : ""}${body}${extras(d)}</div>`,
+    m => { if (ch) chalMount(m, ch); return mount ? mount(m) : null; });
+}
+
+/* ---------- games ---------- */
+const GAMES = {
+  word(el, d){
+    const W = d.word.toUpperCase(), rows = 6;
+    let r = 0, cur = "", done = false;
+    el.innerHTML = `<div class="wgrid">${Array.from({length:rows},()=>`<div class="wrow">${'<div class="wcell"></div>'.repeat(5)}</div>`).join("")}</div>
+      <div class="gmsg" id="wmsg"></div>
+      <div class="kb">${["QWERTYUIOP","ASDFGHJKL","⏎ZXCVBNM⌫"].map(row=>`<div class="kbr">${[...row].map(k=>`<button class="key${k==="⏎"?" wide enter":k==="⌫"?" wide":""}" data-k="${k}">${k==="⏎"?"CHECK ⏎":k}</button>`).join("")}</div>`).join("")}</div>`;
+    const cells = () => el.querySelectorAll(".wrow")[r].querySelectorAll(".wcell");
+    const msg = t => $("#wmsg", el).textContent = t;
+    const draw = () => { cells().forEach((c,i) => { c.textContent = cur[i] || ""; c.classList.toggle("filled", !!cur[i]); });
+      const full = cur.length === 5; keyEl("⏎").classList.toggle("ready", full);
+      msg(full ? "Press Enter (or CHECK) to check your word ⏎" : "💡 Tip: type 5 letters, then press Enter ⏎"); };
+    const keyEl = k => el.querySelector(`.key[data-k="${k}"]`);
+    const rank = {x:1,y:2,g:3};
+    function submit(){
+      if (cur.length < 5){ msg("Five letters, please ❄️"); return; }
+      const res = Array(5).fill("x"), pool = [...W];
+      [...cur].forEach((ch,i) => { if (W[i] === ch){ res[i] = "g"; pool[i] = null; } });
+      [...cur].forEach((ch,i) => { if (res[i] !== "g"){ const j = pool.indexOf(ch); if (j > -1){ res[i] = "y"; pool[j] = null; } } });
+      cells().forEach((c,i) => { setTimeout(() => c.classList.add(res[i]), i*110);
+        const k = keyEl(cur[i]); if (k){ const now = ["g","y","x"].find(x=>k.classList.contains(x)); if (!now || rank[res[i]] > rank[now]){ k.classList.remove("g","y","x"); k.classList.add(res[i]); } } });
+      if (cur === W){ done = true; keyEl("⏎").classList.remove("ready"); setTimeout(() => { msg(["🤯 First try?!","🌟 Brilliant!","🎉 Great job!","👏 Nice!","😅 Phew!","🎄 Just made it!"][r-1] + " The word was " + W); burst($(".wgrid", el)); }, 650); r++; return; }
+      r++; cur = ""; keyEl("⏎").classList.remove("ready"); msg("💡 Tip: type 5 letters, then press Enter ⏎");
+      if (r >= rows){ done = true; msg(`The word was ${W}. Better luck with the Christmas pudding. 🍮`); }
+    }
+    function press(k){
+      if (done) return;
+      if (k === "⏎" || k === "ENTER") return submit();
+      if (k === "⌫" || k === "BACKSPACE"){ cur = cur.slice(0,-1); return draw(); }
+      if (/^[A-Z]$/.test(k) && cur.length < 5){ cur += k; draw(); }
+    }
+    msg("💡 Tip: type 5 letters, then press Enter ⏎");
+    el.querySelectorAll(".key").forEach(b => b.addEventListener("click", () => press(b.dataset.k)));
+    const onKey = e => { if (e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toUpperCase(); if (k === "ENTER" || k === "BACKSPACE" || /^[A-Z]$/.test(k)){ e.preventDefault(); press(k); } };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  },
+
+  memory(el, d){
+    const start = () => {
+      const deck = [...d.symbols, ...d.symbols].sort(() => Math.random() - .5);
+      let flipped = [], pairs = 0, moves = 0, lock = false;
+      const best = store.data.memBest || 0;
+      const status = () => `Moves: <b>${moves}</b> · 🏆 Your best: <b>${store.data.memBest || "–"}</b>`;
+      el.innerHTML = `<div class="gmsg" id="mmsg">${status()}</div>
+        <div class="mgrid">${deck.map((s,i)=>`<button class="mcard" data-i="${i}" aria-label="Card">${s}</button>`).join("")}</div>
+        <div id="mwin" style="display:none;text-align:center;margin-top:14px"></div>`;
+      el.querySelectorAll(".mcard").forEach(c => c.addEventListener("click", () => {
+        if (lock || c.classList.contains("up") || c.classList.contains("done")) return;
+        c.classList.add("up"); c.setAttribute("aria-label", deck[c.dataset.i]); flipped.push(c);
+        if (flipped.length === 2){
+          moves++; lock = true; $("#mmsg",el).innerHTML = status();
+          const [a,b] = flipped;
+          if (deck[a.dataset.i] === deck[b.dataset.i]){
+            setTimeout(() => { a.classList.add("done"); b.classList.add("done"); flipped = []; lock = false; pairs++;
+              if (pairs === d.symbols.length) win(); }, 350);
+          } else {
+            setTimeout(() => { a.classList.remove("up"); b.classList.remove("up"); a.setAttribute("aria-label","Card"); b.setAttribute("aria-label","Card"); flipped = []; lock = false; }, 800);
+          }
+        }
+      }));
+      function win(){
+        const isBest = !best || moves < best;
+        if (isBest){ store.data.memBest = moves; store.save(); }
+        const verdict = moves <= 10 ? "🤯 Unbelievable! Screenshot it right now." :
+                        moves <= 12 ? "🌟 Incredible memory!" : moves <= 16 ? "🎉 Great job!" : "🎄 You did it!";
+        $("#mmsg",el).innerHTML = `${verdict} All pairs in <b>${moves}</b> moves${isBest && best ? " · 🏆 New personal best!" : ""}`;
+        const ch = channel ? `<a class="go" style="display:inline-flex;text-decoration:none;background:var(--deep);color:#fff;border-radius:8px;padding:10px 16px;font-weight:600" href="${channel}" target="_blank" rel="noopener">📸 Share your score in the Advent channel ↗</a>` : "";
+        const w = $("#mwin",el);
+        w.innerHTML = `<p style="margin:0 0 10px;font-size:14.5px">📸 Screenshot your move count and share it in the Advent channel.<br>Who can get the lowest score? 🏆</p>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn ghost" id="mAgain">Play again 🔄</button>${ch}</div>`;
+        w.style.display = "";
+        $("#mAgain",el).addEventListener("click", start);
+        burst(el);
+      }
+    };
+    start();
+  },
+
+  catcher(el){
+    el.innerHTML = `<div class="cwrap"><canvas id="cv"></canvas></div>
+      <div class="chud"><span>❄️ Caught: <b id="cc">0</b></span><span id="ct">⏱ 30s</span><span>🏆 Your best: <b id="cb">${store.data.best||0}</b></span></div>
+      <div style="text-align:center;margin-top:10px"><button class="btn" id="cs">Start ❄️</button></div>`;
+    const cv = $("#cv", el), ctx = cv.getContext("2d");
+    let W, H, dpr, mugX, items = [], caught = 0, t0 = 0, running = false, raf = 0, slowUntil = 0, keys = {}, lastSpawn = 0, timeLeft = 30;
+    const size = () => { dpr = window.devicePixelRatio || 1; W = cv.clientWidth; H = cv.clientHeight; cv.width = W*dpr; cv.height = H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); if (mugX == null) mugX = W/2; };
+    size();
+    const setX = clientX => { const r = cv.getBoundingClientRect(); mugX = Math.max(22, Math.min(W-22, clientX - r.left)); };
+    cv.addEventListener("pointermove", e => setX(e.clientX));
+    cv.addEventListener("pointerdown", e => setX(e.clientX));
+    const kd = e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight"){ keys[e.key] = true; e.preventDefault(); } };
+    const ku = e => { keys[e.key] = false; };
+    document.addEventListener("keydown", kd); document.addEventListener("keyup", ku);
+    window.addEventListener("resize", size);
+    function draw(now){
+      ctx.clearRect(0,0,W,H);
+      ctx.font = "26px serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      items.forEach(it => ctx.fillText(it.coal ? "🪨" : "❄️", it.x, it.y));
+      ctx.font = "34px serif"; ctx.fillText(now < slowUntil ? "🐢" : "☕", mugX, H - 24);
+      if (running){
+        ctx.font = "bold 18px sans-serif"; ctx.fillStyle = "#EDFBFF";
+        ctx.textAlign = "left"; ctx.fillText(`❄️ ${caught}`, 12, 20);
+        ctx.textAlign = "right"; ctx.fillText(`⏱ ${Math.ceil(timeLeft)}s`, W - 12, 20);
+        ctx.textAlign = "center";
+        if (now < slowUntil){ ctx.font = "bold 14px sans-serif"; ctx.fillStyle = "#F4C35B"; ctx.fillText("🐢 Throttled! 429 Too Many Requests", W/2, 48); }
+      }
+    }
+    function loop(now){
+      const elapsed = (now - t0) / 1000, left = Math.max(0, 30 - elapsed); timeLeft = left;
+      $("#ct", el).textContent = `⏱ ${Math.ceil(left)}s`;
+      const speed = now < slowUntil ? 2.5 : 7;
+      if (keys.ArrowLeft) mugX = Math.max(22, mugX - speed);
+      if (keys.ArrowRight) mugX = Math.min(W-22, mugX + speed);
+      if (now - lastSpawn > Math.max(260, 620 - elapsed*12)){ lastSpawn = now; items.push({ x: 16 + Math.random()*(W-32), y: -14, v: 1.6 + Math.random()*1.6 + elapsed/14, coal: Math.random() < .17 }); }
+      items.forEach(it => it.y += it.v);
+      items = items.filter(it => {
+        if (it.y > H - 44 && it.y < H - 4 && Math.abs(it.x - mugX) < 28){
+          if (it.coal){ slowUntil = now + 2000; } else { caught++; $("#cc", el).textContent = caught; }
+          return false;
+        }
+        return it.y < H + 20;
+      });
+      draw(now);
+      if (left <= 0){ return end(); }
+      raf = requestAnimationFrame(loop);
+    }
+    function end(){
+      running = false; items = []; slowUntil = 0; draw(0);
+      ctx.fillStyle = "#EDFBFF"; ctx.font = "bold 20px sans-serif"; ctx.fillText(`⛄ ${caught} snowflakes caught!`, W/2, H/2 - 10);
+      if (caught > (store.data.best||0)){ store.data.best = caught; store.save(); $("#cb", el).textContent = caught; ctx.font = "15px sans-serif"; ctx.fillText("New personal best! 🏆", W/2, H/2 + 18); burst(cv); }
+      $("#cs", el).textContent = "Play again ❄️"; $("#cs", el).style.display = "";
+    }
+    $("#cs", el).addEventListener("click", e => {
+      if (running) return; running = true; caught = 0; items = []; slowUntil = 0; $("#cc", el).textContent = 0;
+      e.target.style.display = "none"; t0 = performance.now(); lastSpawn = t0; raf = requestAnimationFrame(loop);
+    });
+    ctx.fillStyle = "#EDFBFF"; draw(0); ctx.font = "16px sans-serif"; ctx.fillStyle = "#EDFBFF"; ctx.fillText("Press Start, then move the mug ☕", W/2, H/2);
+    return () => { cancelAnimationFrame(raf); document.removeEventListener("keydown", kd); document.removeEventListener("keyup", ku); window.removeEventListener("resize", size); };
+  },
+
+  emoji(el, d){
+    let i = 0, score = 0;
+    function show(){
+      if (i >= d.riddles.length){
+        const ch = channel ? `<a class="btn" style="text-decoration:none;display:inline-block" href="${channel}" target="_blank" rel="noopener">📸 Share your score in the Advent channel ↗</a>` : "";
+        el.innerHTML = `<div class="gmsg" style="font-size:18px">${score === d.riddles.length ? "🏆 Brilliant! All" : "🎄 You got " + score + " of"} ${d.riddles.length}!</div>
+          <p style="text-align:center;margin:0 0 12px;font-size:14.5px">📸 Screenshot your score and share it in the Advent channel!</p>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn ghost" id="again">Play again 🔄</button>${ch}</div>`;
+        if (score === d.riddles.length) burst(el);
+        $("#again", el).addEventListener("click", () => { i = 0; score = 0; show(); });
+        return;
+      }
+      const q = d.riddles[i];
+      el.innerHTML = `<div class="gmsg">Riddle ${i+1} of ${d.riddles.length}</div>
+        <div style="font-size:54px;text-align:center;margin:4px 0 14px;letter-spacing:6px">${q.e}</div>
+        <div class="opts">${q.options.map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join("")}</div>`;
+      el.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => {
+        const j = +b.dataset.j;
+        el.querySelectorAll(".opt").forEach((x,k) => { x.disabled = true; if (k === q.answer) x.classList.add("right"); });
+        if (j === q.answer) score++; else b.classList.add("wrong");
+        setTimeout(() => { i++; show(); }, 900);
+      }));
+    }
+    show();
+  }
+};
+
+/* ---------- finale ---------- */
+function finaleHTML(d){
+  return `<p class="lead">${d.intro}</p>
+    <div id="pform"><input class="pinput" id="pin" placeholder="WORD WORD WORD WORD WORD" autocomplete="off" aria-label="Passphrase">
+    <div class="wordchips" id="chips">${d.passHash.map((_,i)=>`<span class="wc">Word ${i+1}</span>`).join("")}</div>
+    <button class="btn" id="pgo">Unlock 🔓</button> <span id="pmsg" style="margin-left:8px;color:var(--muted);font-size:14px"></span></div>
+    <div class="holiday" id="card">
+      ${Array.from({length:14},()=>`<span class="twinkle" style="left:${Math.random()*95}%;top:${Math.random()*90}%;animation-delay:${(Math.random()*1.8).toFixed(2)}s;font-size:${10+Math.random()*12}px">✦</span>`).join("")}
+      <div style="font-size:54px;position:relative">🎄</div>
+      <h3 style="position:relative">${d.cardTitle}</h3>
+      <p style="position:relative">${d.cardText}</p>
+      <div class="from" style="position:relative">${d.cardFrom}</div>
+    </div>`;
+}
+function finaleMount(m, d){
+  const pin = $("#pin", m);
+  const check = () => {
+    const words = pin.value.toUpperCase().replace(/[^A-Z ]/g," ").trim().split(/\s+/).filter(Boolean);
+    let ok = 0;
+    m.querySelectorAll(".wc").forEach((c,i) => { const hit = !!words[i] && h53(words[i]) === d.passHash[i]; c.classList.toggle("ok", hit); c.textContent = hit ? words[i] : `Word ${i+1}`; if (hit) ok++; });
+    if (ok === d.passHash.length){
+      $("#pform", m).style.display = "none"; $("#card", m).classList.add("show");
+      snowBoost(12000); setTimeout(() => sleigh(), 600); burst($("#card", m));
+    } else {
+      $("#pmsg", m).textContent = ok ? `${ok} of ${d.passHash.length} words right. Keep hunting! ❄️` : "Not yet. Follow the snowflakes ❄️";
+    }
+  };
+  $("#pgo", m).addEventListener("click", check);
+  pin.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+  setTimeout(() => pin.focus(), 50);
+}
+
+/* ---------- toast + confetti ---------- */
+let toastT;
+function toast(html){ const t = $("#toast"); t.innerHTML = html;
+  const y = nearClick(40, 90);
+  if (y == null){ t.style.top = ""; t.style.bottom = ""; } else { t.style.top = y + "px"; t.style.bottom = "auto"; }
+  t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 3400); }
+function burst(anchor, custom){
+  if (reduceMotion || !anchor) return;
+  const r = anchor.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2;
+  const bits = custom || ["❄️","✨","⭐","🎉","❄️"];
+  for (let i=0;i<18;i++){
+    const s = document.createElement("span"); s.textContent = bits[i % bits.length];
+    const a = Math.random()*Math.PI*2, dist = 60 + Math.random()*90;
+    Object.assign(s.style,{position:"fixed",left:cx+"px",top:cy+"px",fontSize:(12+Math.random()*12)+"px",zIndex:300,pointerEvents:"none",transition:"transform .9s cubic-bezier(.1,.8,.3,1),opacity .9s",opacity:1});
+    document.body.appendChild(s);
+    requestAnimationFrame(() => { s.style.transform = `translate(${Math.cos(a)*dist}px,${Math.sin(a)*dist}px) rotate(${Math.random()*360}deg)`; s.style.opacity = 0; });
+    setTimeout(() => s.remove(), 1000);
+  }
+}
+
+/* ---------- ambient snow ---------- */
+const sc = $("#snow"), sx = sc.getContext("2d");
+let flakes = [], boostUntil = 0;
+function sizeSnow(){ const d = window.devicePixelRatio||1; sc.width = innerWidth*d; sc.height = innerHeight*d; sx.setTransform(d,0,0,d,0,0); }
+sizeSnow(); addEventListener("resize", sizeSnow);
+const mkFlake = top => ({ x: Math.random()*innerWidth, y: top ? -10 : Math.random()*innerHeight, r: .8 + Math.random()*2.4, v: .3 + Math.random()*.9, w: Math.random()*Math.PI*2 });
+function snowTick(now){
+  const target = reduceMotion ? 0 : (now < boostUntil ? 260 : 45);
+  while (flakes.length < target) flakes.push(mkFlake(flakes.length > 20));
+  if (flakes.length > target) flakes.length = Math.max(target, flakes.length - 2);
+  sx.clearRect(0,0,innerWidth,innerHeight);
+  const classic = document.body.classList.contains("classic");
+  flakes.forEach(f => {
+    f.y += f.v * (now < boostUntil ? 2.2 : 1); f.w += .01; f.x += Math.sin(f.w) * .4;
+    if (f.y > innerHeight + 5){ Object.assign(f, mkFlake(true)); }
+    sx.beginPath(); sx.arc(f.x, f.y, f.r, 0, Math.PI*2);
+    sx.fillStyle = f.y < 200 ? "rgba(255,255,255,.85)" : (classic ? "rgba(140,170,210,.55)" : "rgba(61,189,223,.45)");
+    sx.fill();
+  });
+  requestAnimationFrame(snowTick);
+}
+requestAnimationFrame(snowTick);
+function snowBoost(ms){ boostUntil = performance.now() + ms; }
+function sleigh(){ const s = $("#sleigh"); const y = nearClick(-120, 60); s.style.top = y == null ? "" : y + "px"; s.classList.remove("fly"); void s.offsetWidth; s.classList.add("fly"); }
+
+/* ---------- easter eggs ---------- */
+const EGGS = {
+  cat:"Meow! You caught the holiday cat! 🐈🐾",
+  star:"You found the sleigh! 🛷",
+  classic:"Welcome back to 2007. Type <b>classic</b> again to return. 💾",
+  grinch:"The Grinch tried to log in... and was blocked by MFA. 💚",
+  "404":"404: Santa not found. 🎅"
+};
+function found(id){
+  const fresh = !store.data.eggs[id];
+  store.data.eggs[id] = true; store.save();
+  const n = Object.keys(store.data.eggs).length; $("#eggCount").textContent = n;
+  toast(`${EGGS[id]}${fresh ? `<br><b>Secret ${n} of 5 found!</b>` : ""}${fresh && n === 5 ? " 🏆 You found them all!" : ""}`);
+}
+$("#eggCount").textContent = Object.keys(store.data.eggs).length;
+
+// 1. Holiday cat: strolls along the snowy ridge now and then; click it
+const cat = $("#cat");
+function catStroll(){
+  if (reduceMotion){ cat.classList.add("sit"); setTimeout(() => cat.classList.remove("sit"), 12000); }
+  else { cat.classList.remove("walk","hop"); void cat.offsetWidth; cat.classList.add("walk"); }
+  setTimeout(catStroll, 35000 + Math.random()*40000);
+}
+cat.addEventListener("animationend", e => { if (e.animationName === "catwalk") cat.classList.remove("walk"); });
+cat.addEventListener("click", () => {
+  const r = cat.getBoundingClientRect();
+  cat.style.animationPlayState = "paused"; cat.classList.add("hop");
+  burst(cat, ["🐾","💛","🐾","✨"]);
+  found("cat");
+  setTimeout(() => { cat.classList.remove("hop"); cat.style.animationPlayState = ""; }, 1100);
+});
+setTimeout(catStroll, 6000);
+if (store.data.eggs.konami){ delete store.data.eggs.konami; store.save(); $("#eggCount").textContent = Object.keys(store.data.eggs).length; }
+
+// 3 + 4: typed words
+let typed = "";
+document.addEventListener("keydown", e => {
+  if (backdrop.classList.contains("show") || /input|textarea/i.test(e.target.tagName)) return;
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (/^[a-z]$/.test(k)){
+    typed = (typed + k).slice(-10);
+    if (typed.endsWith("classic")){ typed = ""; document.body.classList.toggle("classic"); found("classic"); }
+    if (typed.endsWith("grinch")){ typed = ""; document.body.classList.add("grinch"); setTimeout(() => { document.body.classList.remove("grinch"); found("grinch"); }, 1600); }
+  }
+});
+
+// 2. Click the star 5 times
+let starClicks = 0, starT;
+const star = $("#star");
+const starHit = () => {
+  starClicks++; clearTimeout(starT); starT = setTimeout(() => starClicks = 0, 2500);
+  if (starClicks >= 5){ starClicks = 0; sleigh(); found("star"); }
+};
+star.addEventListener("click", starHit);
+star.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); starHit(); } });
+
+// 5. Hidden 404 present
+$("#present404").addEventListener("click", () => {
+  showModal(head("🎅", "Error 404", "Santa not found") + `<div class="mbody">
+    <p class="lead">The page you're looking for has gone to the North Pole for the holidays.</p>
+    <div class="card tip"><span class="ci">🔍</span><div class="ct"><span class="lbl">Troubleshooting</span>
+    1. Check the chimney is not throttled.<br>2. Clear your cookie jar (please share the cookies first). 🍪<br>3. Try again after December 24th.</div></div>
+    <p style="font-size:13px;color:var(--muted);margin-top:14px">Correlation ID: H0-H0-H0-2026-1225</p></div>`);
+  found("404");
+});
+
+renderGrid();
+})();
+</script>
+</body>
+</html>
