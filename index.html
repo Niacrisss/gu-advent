@@ -274,10 +274,10 @@ const CONFIG = {
   footer: "Made with ❄️ for the GU team",
   storageKey: "guAdvent2026",
 
-  /* GU Advent Teams channel. Paste the "Get link to channel" URL here.
+  /* GU Advent thread (Water Cooler post). Paste the post link here.
      While empty, the channel chip and share buttons stay hidden / say "coming soon". */
-  channelUrl: "",
-  channelLabel: "GU Advent channel",
+  channelUrl: "https://teams.microsoft.com/l/message/19:379d8ce9b846410e9aab2ca75005f750@thread.skype/1796219126488?tenantId=02c5ecf0-1cec-4a5b-8ded-cd12a3052900&groupId=bed2442f-2a49-4bf7-af9e-85555c161a55&parentMessageId=1796219126488&teamName=Skylab&channelName=Water%20Cooler&createdTime=1796219126488",
+  channelLabel: "Advent thread in Water Cooler",
 
   doors: [
     { date:"2026-12-02", type:"trivia", icon:"🎄", title:"Where it all began",
@@ -285,7 +285,7 @@ const CONFIG = {
       options:["1998","2001","2003","2007"], answer:1,
       fact:"SharePoint Portal Server 2001 kicked it all off. Which makes SharePoint old enough to rent a car. 🚗",
       tip:"Press <b>Win + .</b> (period) anywhere in Windows to open the emoji picker. Your Teams messages will never be un-festive again. 🎅",
-      cozy:"Kick things off: post a photo of your holiday mug ☕ in the Advent channel." },
+      cozy:"Kick things off: post a photo of your holiday mug ☕ in the Advent thread." },
 
     { date:"2026-12-03", type:"joke", icon:"🛋️", title:"A site in need of support",
       setup:"Why did the SharePoint site go to therapy?",
@@ -321,13 +321,13 @@ const CONFIG = {
       intro:"Flip two cards at a time and find all 8 pairs in as few moves as possible. 🎯",
       symbols:["🎄","⛄","🎁","🦌","🔔","⭐","🍪","🧦"],
       tip:"<b>Win + Shift + S</b> snips any part of your screen straight to the clipboard. Handy for sharing your memory-match score. 😉",
-      cozy:"Post a screenshot of your move count in the Advent channel. Can anyone beat the team record? 📸" },
+      cozy:"Post a screenshot of your move count in the Advent thread. Can anyone beat the team record? 📸" },
 
     { date:"2026-12-11", type:"joke", icon:"🤔", title:"The consultant's answer",
       setup:"A kid asks a consultant: \"Will Santa come tonight?\"",
       punch:"\"It depends.\" ...Then sends a 14-page SOW with three delivery options. 📄",
       tip:"Hover over a Teams message, open <b>⋯ → Save this message</b>, and find it later under Saved.",
-      cozy:"Friday prompt: share your all-time favourite holiday movie in the Advent channel. 🎬",
+      cozy:"Friday prompt: share your all-time favourite holiday movie in the Advent thread. 🎬",
       clue:"❄️ Hunt word #3 is where you'd go to see where your GU journey could lead next. Look for the snowflake." },
 
     { date:"2026-12-14", type:"trivia", icon:"🗑️", title:"Oops, I deleted it",
@@ -364,7 +364,7 @@ const CONFIG = {
         { e:"📊👀✨", options:["Visio","Power BI","Project","Sway"], answer:1 }
       ],
       tip:"Drop a <b>Loop component</b> (a table, checklist or list) into a Teams chat and everyone can co-edit it right there in the conversation.",
-      cozy:"Festive photo Friday! 🐾 Share a photo of your pet in holiday decor in the Advent channel. No pet? A photo of yourself in holiday decor counts too! 🎄" },
+      cozy:"Festive photo Friday! 🐾 Share a photo of your pet in holiday decor in the Advent thread. No pet? A photo of yourself in holiday decor counts too! 🎄" },
 
     { date:"2026-12-21", type:"joke", icon:"🔴", title:"The original status light",
       setup:"Why was Rudolph made team lead?",
@@ -397,7 +397,7 @@ const CONFIG = {
   challenges: [
     { day:1,  date:"2026-12-08", icon:"🔎", title:"MC Scavenger Hunt",
       challenge:"Find the hidden holiday icon somewhere in Mission Control. No prizes, just bragging rights! 🎅",
-      share:"Found it? Share in the Advent channel" },
+      share:"Found it? Share in the Advent thread" },
     { day:2,  date:"2026-12-09", icon:"💬", title:"Make GU Better",
       challenge:"Complete the Great Place to Work (GPTW) survey.",
       button:"Go to the GPTW survey", url:"https://gravityunion.sharepoint.com/SitePages/Great-Place-to-Work.aspx" },
@@ -409,7 +409,7 @@ const CONFIG = {
       button:"Take the quiz", url:"" },
     { day:5,  date:"2026-12-14", icon:"📣", title:"Spread Some Cheer",
       challenge:"Give a shout-out to someone who helped you this year.",
-      button:"Post your shout-out in the Advent channel", url:"channel" },
+      button:"Post your shout-out in the Advent thread", url:"channel" },
     { day:6,  date:"2026-12-15", icon:"🤥", title:"Two Truths and a Lie",
       challenge:"Guess which fun fact about a GU colleague is made up.",
       button:"Spot the lie", url:"" },
@@ -424,10 +424,10 @@ const CONFIG = {
       button:"Play Guess Who", url:"" },
     { day:10, date:"2026-12-21", icon:"🤖", title:"AI Holiday Challenge",
       challenge:"Use Copilot to create a ridiculous holiday greeting, then share your creation!",
-      button:"Share it in the Advent channel", url:"channel" },
+      button:"Share it in the Advent thread", url:"channel" },
     { day:11, date:"2026-12-22", icon:"🔮", title:"Holiday Fortune Wheel", kind:"fortune",
-      challenge:"Spin the wheel to reveal your fortune for 2027, then share it in the Advent channel! Don't like it? Spin again. 😉",
-      share:"Share your fortune in the Advent channel",
+      challenge:"Spin the wheel to reveal your fortune for 2027, then share it in the Advent thread! Don't like it? Spin again. 😉",
+      share:"Share your fortune in the Advent thread",
       fortunes:[
         { e:"📭", t:"Your inbox will reach zero in 2027." },
         { e:"⚡", t:"Every flow you build will run on the first try." },
@@ -444,7 +444,7 @@ const CONFIG = {
       ] },
     { day:12, date:"2026-12-23", icon:"📸", title:"Year in Review",
       challenge:"Share a favourite GU memory, accomplishment, or funny moment from 2026.",
-      button:"Share your memory in the Advent channel", url:"channel" }
+      button:"Share your memory in the Advent thread", url:"channel" }
   ]
 };
 </script>
@@ -499,7 +499,7 @@ const channel = safeHttps(CONFIG.channelUrl);
 const linkBtn = (url, label, cls="") => `<a class="go ${cls}" href="${url}" target="_blank" rel="noopener">${label} ↗</a>`;
 function chalHTML(c){
   let primary = "";
-  if (c.url === "channel") primary = channel ? linkBtn(channel, c.button) : `<span class="go soon" aria-disabled="true">💬 Advent channel coming soon</span>`;
+  if (c.url === "channel") primary = channel ? linkBtn(channel, c.button) : `<span class="go soon" aria-disabled="true">💬 Advent thread coming soon</span>`;
   else if (c.button) primary = safeHttps(c.url) ? linkBtn(safeHttps(c.url), c.button) : `<span class="go soon" aria-disabled="true">🔗 Link coming soon</span>`;
   const share = c.share && channel ? linkBtn(channel, c.share + " 💬", primary ? "alt" : "") : "";
   const btns = primary || share ? `${primary}${share}<span class="note">Opens in a new tab.</span>` : "";
@@ -698,9 +698,9 @@ const GAMES = {
         const verdict = moves <= 10 ? "🤯 Unbelievable! Screenshot it right now." :
                         moves <= 12 ? "🌟 Incredible memory!" : moves <= 16 ? "🎉 Great job!" : "🎄 You did it!";
         $("#mmsg",el).innerHTML = `${verdict} All pairs in <b>${moves}</b> moves${isBest && best ? " · 🏆 New personal best!" : ""}`;
-        const ch = channel ? `<a class="go" style="display:inline-flex;text-decoration:none;background:var(--deep);color:#fff;border-radius:8px;padding:10px 16px;font-weight:600" href="${channel}" target="_blank" rel="noopener">📸 Share your score in the Advent channel ↗</a>` : "";
+        const ch = channel ? `<a class="go" style="display:inline-flex;text-decoration:none;background:var(--deep);color:#fff;border-radius:8px;padding:10px 16px;font-weight:600" href="${channel}" target="_blank" rel="noopener">📸 Share your score in the Advent thread ↗</a>` : "";
         const w = $("#mwin",el);
-        w.innerHTML = `<p style="margin:0 0 10px;font-size:14.5px">📸 Screenshot your move count and share it in the Advent channel.<br>Who can get the lowest score? 🏆</p>
+        w.innerHTML = `<p style="margin:0 0 10px;font-size:14.5px">📸 Screenshot your move count and share it in the Advent thread.<br>Who can get the lowest score? 🏆</p>
           <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn ghost" id="mAgain">Play again 🔄</button>${ch}</div>`;
         w.style.display = "";
         $("#mAgain",el).addEventListener("click", start);
@@ -775,9 +775,9 @@ const GAMES = {
     let i = 0, score = 0;
     function show(){
       if (i >= d.riddles.length){
-        const ch = channel ? `<a class="btn" style="text-decoration:none;display:inline-block" href="${channel}" target="_blank" rel="noopener">📸 Share your score in the Advent channel ↗</a>` : "";
+        const ch = channel ? `<a class="btn" style="text-decoration:none;display:inline-block" href="${channel}" target="_blank" rel="noopener">📸 Share your score in the Advent thread ↗</a>` : "";
         el.innerHTML = `<div class="gmsg" style="font-size:18px">${score === d.riddles.length ? "🏆 Brilliant! All" : "🎄 You got " + score + " of"} ${d.riddles.length}!</div>
-          <p style="text-align:center;margin:0 0 12px;font-size:14.5px">📸 Screenshot your score and share it in the Advent channel!</p>
+          <p style="text-align:center;margin:0 0 12px;font-size:14.5px">📸 Screenshot your score and share it in the Advent thread!</p>
           <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn ghost" id="again">Play again 🔄</button>${ch}</div>`;
         if (score === d.riddles.length) burst(el);
         $("#again", el).addEventListener("click", () => { i = 0; score = 0; show(); });
