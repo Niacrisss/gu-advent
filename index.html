@@ -112,6 +112,14 @@
   .chal .go:hover{background:var(--teal)}
   .chal .go.soon{background:#cdbf9a;color:#5b4d24;cursor:default}
   .chal .note{display:block;margin-top:8px;font-size:12.5px;color:#7a6a3a}
+  .door .hbadge{position:absolute;right:10px;top:44px;font-size:11px;font-weight:700;color:#fff;background:var(--teal);border-radius:999px;padding:2px 8px;z-index:2}
+  .door .hbadge.saved{background:#2a8a5b}
+  .door.today .hbadge{background:var(--gold);color:var(--deep)}
+  .huntlist{list-style:none;padding:0;margin:0 0 6px;display:grid;gap:8px}
+  .huntlist li{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--ice);border-radius:10px;padding:10px 14px;font-size:15px}
+  .huntlist .w{font-weight:700;letter-spacing:.06em;color:var(--deep)}
+  .huntlist .w.none{color:#8aa9b2;font-weight:500;letter-spacing:0}
+  .huntlist button{background:none;border:none;color:var(--teal);font:inherit;font-size:13.5px;text-decoration:underline;padding:0}
   .door .cbadge{align-self:flex-start;display:inline-block;font-size:11px;font-weight:700;color:#9a6b00;background:#fff1c9;border-radius:999px;padding:2px 8px;margin-top:4px}
   .door.today .cbadge{background:var(--gold);color:var(--deep)}
   .wheelwrap{display:flex;flex-direction:column;align-items:center;gap:10px;margin:4px 0 12px}
@@ -249,6 +257,7 @@
 <div class="status">
   <span class="chip" id="todayChip">📅 <span></span></span>
   <span style="display:flex;gap:10px;flex-wrap:wrap"><a class="chip" id="chanChip" target="_blank" rel="noopener" style="display:none">💬 <b></b> ↗</a>
+  <button class="chip" id="huntChip" style="cursor:pointer;font:inherit;font-size:13.5px">❄️ My hunt words <b id="huntCount">0</b>/5</button>
   <span class="chip" id="eggChip" title="Psst. Some things on this page aren't what they seem.">✨ <b id="eggCount">0</b>/5 secrets found</span></span>
 </div>
 
@@ -551,7 +560,7 @@ function renderGrid(){
     const day = parse(door.date).getDate();
     const when = fmt(door.date,{weekday:"short",month:"short",day:"numeric"});
     b.innerHTML = `<span class="icon">${open ? (store.data.opened[door.date] ? door.icon : "✨") : "🔒"}</span>
-      <span class="num">${day}</span>${chalFor(door.date) ? `<span class="cbadge">🏅 GU Challenge</span>` : ""}
+      <span class="num">${day}</span>${chalFor(door.date) ? `<span class="cbadge">🏅 GU Challenge</span>` : ""}${open && door.clue ? (() => { const hi = huntIndex(door), got = (store.data.hunt || [])[hi]; return `<span class="hbadge${got ? " saved" : ""}">❄️ Word ${hi+1}${got ? " ✓" : ""}</span>`; })() : ""}
       <span>${open ? `<span class="tag">${today ? "Today" : typeLabel[door.type]}</span>` : ""}
       ${open && store.data.opened[door.date] ? `<span class="dtitle">${door.title}</span>` : ""}<span class="when" style="display:block;margin-top:4px">${open ? when : "Opens " + when}</span></span>
       <span class="ribbon">OPENED</span>`;
@@ -830,6 +839,7 @@ function hookHunt(m){
     store.data.hunt[i] = inp.value.trim().toUpperCase().replace(/[^A-Z]/g, "");
     store.save();
     const ok = inp.closest(".ct").querySelector(".huntok"); if (ok) ok.textContent = store.data.hunt[i] ? "✅ Saved" : "";
+    renderGrid(); huntCount();
   }));
 }
 function finaleMount(m, d){
@@ -963,6 +973,21 @@ $("#present404").addEventListener("click", () => {
   found("404");
 });
 
+function huntCount(){ $("#huntCount").textContent = (store.data.hunt || []).filter(Boolean).length; }
+$("#huntChip").addEventListener("click", () => {
+  const clueDoors = CONFIG.doors.filter(x => x.clue);
+  const rows = clueDoors.map((d, i) => {
+    const w = (store.data.hunt || [])[i], open = isOpen(d), when = fmt(d.date, {weekday:"short", month:"short", day:"numeric"});
+    return `<li><span>Word ${i+1} · ${when}</span>${!open ? `<span class="w none">🔒 clue opens ${when}</span>` :
+      w ? `<span class="w">${esc(w)}</span>` : `<button data-date="${d.date}">not saved yet: open door ↗</button>`}</li>`;
+  }).join("");
+  showModal(head("❄️", "Scavenger hunt", "My hunt words") + `<div class="mbody">
+    <p class="lead" style="font-size:15px">The words you've saved so far. On Dec 23, the final door asks for all 5, in order. 🎁</p>
+    <ul class="huntlist">${rows}</ul>
+    <p style="font-size:12.5px;color:var(--muted);margin:10px 0 0">Saved only in this browser. To change a word, open its door.</p></div>`,
+    m => { m.querySelectorAll("button[data-date]").forEach(b => b.addEventListener("click", () => { const d = CONFIG.doors.find(x => x.date === b.dataset.date); closeModal(); openDoor(d); })); });
+});
+huntCount();
 renderGrid();
 })();
 </script>
