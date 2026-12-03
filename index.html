@@ -95,7 +95,13 @@
   .card .ct .lbl{display:block;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:2px}
   .card.tip{background:#eef9fc;color:var(--deep)} .card.tip .lbl{color:var(--teal)}
   .card.cozy{background:#fff7e6;color:#6b4a07} .card.cozy .lbl{color:#a06a00}
-  .card.clue{background:var(--deep);color:var(--ice)} .card.clue .lbl{color:var(--gold)}
+  .card.clue{background:var(--deep);color:var(--ice)}
+  .huntnote{margin-top:8px;font-size:13.5px;color:#cdeff8}
+  .huntsave{display:block;margin-top:10px;font-size:12.5px;color:#9fd7e6}
+  .huntin{display:block;margin-top:4px;width:100%;max-width:260px;padding:8px 10px;border-radius:8px;border:2px solid #3DBDDF;background:#0b5266;color:#fff;font:inherit;font-size:15px;text-transform:uppercase;letter-spacing:.06em}
+  .huntin::placeholder{color:#7fb9c9;text-transform:none;letter-spacing:0}
+  .huntin:focus{outline:none;border-color:var(--gold)}
+  .huntok{display:inline-block;margin-top:4px;font-size:12.5px;color:#9be7c0;min-height:16px} .card.clue .lbl{color:var(--gold)}
 
   /* GU Challenge card */
   .chal{background:linear-gradient(135deg,#fff6dd,#ffeec2);border:2px solid var(--gold);border-radius:14px;padding:14px 16px;margin:0 0 18px;position:relative}
@@ -458,7 +464,7 @@ const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: r
 
 /* ---------- storage (safe inside iframes) ---------- */
 const store = {
-  data: { opened:{}, eggs:{}, best:0 },
+  data: { opened:{}, eggs:{}, best:0, hunt:[] },
   load(){ try{ const v = localStorage.getItem(CONFIG.storageKey); if(v) this.data = Object.assign(this.data, JSON.parse(v)); }catch(e){} },
   save(){ try{ localStorage.setItem(CONFIG.storageKey, JSON.stringify(this.data)); }catch(e){} }
 };
@@ -594,7 +600,13 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && backdrop.c
 const head = (icon, date, title) => `<div class="mhead"><span class="big">${icon}</span><div>
   <div class="date">${date}</div><h2 id="mTitle">${title}</h2></div>
   <button class="close" aria-label="Close">✕</button></div>`;
-const extras = d => (d.clue ? `<div class="card clue"><span class="ci">🧭</span><div class="ct"><span class="lbl">Scavenger hunt</span>${d.clue}</div></div>` : "")
+const huntIndex = d => CONFIG.doors.filter(x => x.clue).indexOf(d);
+const extras = d => (d.clue ? (() => { const i = huntIndex(d); const saved = esc((store.data.hunt || [])[i] || "");
+    return `<div class="card clue"><span class="ci">🧭</span><div class="ct"><span class="lbl">Scavenger hunt · word ${i+1} of 5</span>${d.clue}
+      <div class="huntnote">📝 Found it? Nothing to enter yet: keep the word safe. On <b>Dec 23</b> the final door asks for all 5 words, in order, to unlock a surprise. 🎁</div>
+      <label class="huntsave">Save word #${i+1} here (only you can see it):
+        <input class="huntin" data-i="${i}" value="${saved}" maxlength="20" autocomplete="off" placeholder="type the word you found"></label>
+      <span class="huntok" aria-live="polite">${saved ? "✅ Saved" : ""}</span></div></div>`; })() : "")
   + (d.cozy ? `<div class="card cozy"><span class="ci">☕</span><div class="ct"><span class="lbl">Cozy challenge</span>${d.cozy}${channel ? `<br><a class="chanlink" href="${channel}" target="_blank" rel="noopener">💬 Share it in the ${esc(CONFIG.channelLabel)} ↗</a>` : ""}</div></div>` : "")
   + (d.psst ? `<div class="card psst"><span class="ci">🤫</span><div class="ct"><span class="lbl">Psst… a secret</span>${d.psst}</div></div>` : "")
   + (d.tip ? `<div class="card tip"><span class="ci">💡</span><div class="ct"><span class="lbl">Today's tiny tip</span>${d.tip}</div></div>` : "");
@@ -627,7 +639,7 @@ function openDoor(d){
   }
   const ch = chalFor(d.date);
   showModal(head(d.icon, date, d.title) + `<div class="mbody">${ch ? chalHTML(ch) : ""}${body}${extras(d)}</div>`,
-    m => { if (ch) chalMount(m, ch); return mount ? mount(m) : null; });
+    m => { if (ch) chalMount(m, ch); hookHunt(m); return mount ? mount(m) : null; });
 }
 
 /* ---------- games ---------- */
@@ -812,8 +824,18 @@ function finaleHTML(d){
       <div class="from" style="position:relative">${d.cardFrom}</div>
     </div>`;
 }
+function hookHunt(m){
+  m.querySelectorAll(".huntin").forEach(inp => inp.addEventListener("input", () => {
+    const i = +inp.dataset.i; store.data.hunt = store.data.hunt || [];
+    store.data.hunt[i] = inp.value.trim().toUpperCase().replace(/[^A-Z]/g, "");
+    store.save();
+    const ok = inp.closest(".ct").querySelector(".huntok"); if (ok) ok.textContent = store.data.hunt[i] ? "✅ Saved" : "";
+  }));
+}
 function finaleMount(m, d){
   const pin = $("#pin", m);
+  const savedWords = (store.data.hunt || []).filter(Boolean);
+  if (savedWords.length && !pin.value) pin.value = (store.data.hunt || []).map(w => w || "").join(" ").replace(/\s+/g, " ").trim();
   const check = () => {
     const words = pin.value.toUpperCase().replace(/[^A-Z ]/g," ").trim().split(/\s+/).filter(Boolean);
     let ok = 0;
