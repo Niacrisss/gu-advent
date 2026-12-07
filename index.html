@@ -285,7 +285,7 @@
 const CONFIG = {
   kicker: "Gravity Union · Advent 2026",
   title: "16 Days of SharePoint Cheer",
-  subtitle: "One door opens every workday until the break: trivia, games, terrible jokes, a tiny tip a day, 12 GU Challenges from Dec 8, and a scavenger hunt with a surprise on Dec 23. (Some things on this page hide secrets.)",
+  subtitle: "One door opens every workday until the break: trivia, games, terrible jokes, a tiny tip a day, 11 GU Challenges from Dec 8, and a scavenger hunt with a surprise on Dec 23. (Some things on this page hide secrets.)",
   footer: "Made with ❄️ for the GU team",
   storageKey: "guAdvent2026",
 
@@ -421,9 +421,6 @@ const CONFIG = {
     { day:3,  date:"2026-12-10", icon:"🧠", title:"Show Off Your Skills",
       challenge:"Add at least 3 skills to your Microsoft 365 profile: open Microsoft 365, search for your own name, select it under <b>People</b>, then choose <b>Update your profile</b> → <b>Skills</b>. 🧠",
       button:"Open Microsoft 365", url:"https://m365.cloud.microsoft/" },
-    { day:4,  date:"2026-12-11", icon:"🔎", title:"MC Scavenger Hunt",
-      challenge:"Find the hidden holiday icon somewhere in Mission Control. No prizes, just bragging rights! 🎅",
-      share:"Found it? Share in the Advent thread" },
     { day:5,  date:"2026-12-14", icon:"📣", title:"Spread Some Cheer",
       challenge:"Give a shout-out to someone who helped you this year.",
       button:"Post your shout-out in the Advent thread", url:"channel" },
@@ -523,7 +520,8 @@ function chalHTML(c){
   const wheel = c.kind === "fortune" ? `<div class="wheelwrap"><div class="pointer"></div><div class="wheel" id="wheel">
       ${c.fortunes.map((f,i)=>`<span style="transform:rotate(${i*30+15}deg) translate(0,-92px) rotate(${-(i*30+15)}deg) translate(-50%,-50%)">${f.e}</span>`).join("")}
     </div><button class="btn" id="spinBtn">Spin! 🎡</button><div class="spinres" id="spinRes" aria-live="polite"></div></div>` : "";
-  return `<div class="chal"><div class="ck">🏅 GU Challenge · Day ${c.day} of 12</div>
+  const all = [...(CONFIG.challenges || [])].sort((a,b) => a.date < b.date ? -1 : 1);
+  return `<div class="chal"><div class="ck">🏅 GU Challenge · Day ${all.indexOf(c) + 1} of ${all.length}</div>
     <h3>${c.icon} ${c.title}</h3><p>${c.challenge}</p>${wheel}${c.kind === "quiz" ? `<div class="opts" id="cq">${c.options.map((o,i)=>`<button class="opt" data-ci="${i}">${o}</button>`).join("")}</div><div class="reveal" id="cqr" style="margin-bottom:12px"></div>` : ""}
     ${btns ? `<div id="chalBtn"${c.kind === "fortune" || c.kind === "quiz" ? ' style="display:none"' : ""}>${btns}</div>` : ""}</div>`;
 }
