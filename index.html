@@ -410,18 +410,20 @@ const CONFIG = {
      kind:"fortune" shows the Holiday Fortune Wheel (picks one of `fortunes`).
      ---------------------------------------------------------- */
   challenges: [
-    { day:1,  date:"2026-12-08", icon:"🔎", title:"MC Scavenger Hunt",
-      challenge:"Find the hidden holiday icon somewhere in Mission Control. No prizes, just bragging rights! 🎅",
-      share:"Found it? Share in the Advent thread" },
+    { day:1,  date:"2026-12-08", icon:"❓", title:"GU Trivia", kind:"quiz",
+      challenge:"🎂 What year was Gravity Union founded?",
+      options:["2014","2015","2016","2017"], answer:2, debated:1,
+      reveal:"2016 is the official answer… though some GU veterans swear it was really 2015. 🤔🎂",
+      share:"Join the 2015 vs 2016 debate in the Advent thread" },
     { day:2,  date:"2026-12-09", icon:"💬", title:"Make GU Better",
       challenge:"Complete the Great Place to Work (GPTW) survey.",
       button:"Go to the GPTW survey", url:"https://gravityunion.sharepoint.com/SitePages/Great-Place-to-Work.aspx" },
     { day:3,  date:"2026-12-10", icon:"🧠", title:"Show Off Your Skills",
       challenge:"Add at least 3 skills to your Microsoft 365 profile: open Microsoft 365, search for your own name, select it under <b>People</b>, then choose <b>Update your profile</b> → <b>Skills</b>. 🧠",
       button:"Open Microsoft 365", url:"https://m365.cloud.microsoft/" },
-    { day:4,  date:"2026-12-11", icon:"❓", title:"GU Trivia",
-      challenge:"Answer a fun question about GU history, people, or projects.",
-      button:"Take the quiz", url:"" },
+    { day:4,  date:"2026-12-11", icon:"🔎", title:"MC Scavenger Hunt",
+      challenge:"Find the hidden holiday icon somewhere in Mission Control. No prizes, just bragging rights! 🎅",
+      share:"Found it? Share in the Advent thread" },
     { day:5,  date:"2026-12-14", icon:"📣", title:"Spread Some Cheer",
       challenge:"Give a shout-out to someone who helped you this year.",
       button:"Post your shout-out in the Advent thread", url:"channel" },
@@ -522,10 +524,22 @@ function chalHTML(c){
       ${c.fortunes.map((f,i)=>`<span style="transform:rotate(${i*30+15}deg) translate(0,-92px) rotate(${-(i*30+15)}deg) translate(-50%,-50%)">${f.e}</span>`).join("")}
     </div><button class="btn" id="spinBtn">Spin! 🎡</button><div class="spinres" id="spinRes" aria-live="polite"></div></div>` : "";
   return `<div class="chal"><div class="ck">🏅 GU Challenge · Day ${c.day} of 12</div>
-    <h3>${c.icon} ${c.title}</h3><p>${c.challenge}</p>${wheel}
-    ${btns ? `<div id="chalBtn"${c.kind === "fortune" ? ' style="display:none"' : ""}>${btns}</div>` : ""}</div>`;
+    <h3>${c.icon} ${c.title}</h3><p>${c.challenge}</p>${wheel}${c.kind === "quiz" ? `<div class="opts" id="cq">${c.options.map((o,i)=>`<button class="opt" data-ci="${i}">${o}</button>`).join("")}</div><div class="reveal" id="cqr" style="margin-bottom:12px"></div>` : ""}
+    ${btns ? `<div id="chalBtn"${c.kind === "fortune" || c.kind === "quiz" ? ' style="display:none"' : ""}>${btns}</div>` : ""}</div>`;
 }
 function chalMount(m, c){
+  if (c.kind === "quiz"){
+    m.querySelectorAll("#cq .opt").forEach(btn => btn.addEventListener("click", () => {
+      const i = +btn.dataset.ci;
+      m.querySelectorAll("#cq .opt").forEach((b,j) => { b.disabled = true; if (j === c.answer) b.classList.add("right"); });
+      if (i !== c.answer) btn.classList.add("wrong");
+      if (i === c.debated) btn.classList.remove("wrong");
+      const r = $("#cqr", m); r.textContent = (i === c.answer ? "🎉 Correct! " : i === c.debated ? "🤔 Ooh, controversial! " : "🙈 Not quite. ") + c.reveal; r.classList.add("show");
+      const cb = $("#chalBtn", m); if (cb) cb.style.display = "";
+      if (i === c.answer) burst(btn);
+    }));
+    return;
+  }
   const b = $("#spinBtn", m); if (!b) return;
   let turns = 0, last = -1, busy = false;
   b.addEventListener("click", () => {
